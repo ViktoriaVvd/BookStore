@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{header/layout :: head(${book.name})}"></head>
+<body>
+<div th:replace="~{header/layout :: navbar}"></div>
+<main>
+    <h1 th:text="${book.name}">Title</h1>
+    <dl>
+        <dt th:text="#{book.author}">Author</dt>
+        <dd th:text="${book.author}"></dd>
+        <dt th:text="#{book.genre}">Genre</dt>
+        <dd th:text="${book.genre}"></dd>
+        <dt th:text="#{book.ageGroup}">Age Group</dt>
+        <dd th:text="${book.ageGroup}"></dd>
+        <dt th:text="#{book.price}">Price</dt>
+        <dd th:text="${book.price}"></dd>
+        <dt th:text="#{book.publicationDate}">Publication Date</dt>
+        <dd th:text="${book.publicationDate}"></dd>
+        <dt th:text="#{book.pages}">Pages</dt>
+        <dd th:text="${book.pages}"></dd>
+        <dt th:text="#{book.language}">Language</dt>
+        <dd th:text="${book.language}"></dd>
+        <dt th:text="#{book.characteristics}">Characteristics</dt>
+        <dd th:text="${book.characteristics}"></dd>
+        <dt th:text="#{book.description}">Description</dt>
+        <dd th:text="${book.description}"></dd>
+    </dl>
+    <a th:href="@{/books/allBooks}" th:text="#{back}">Back</a>
+</main>
+</body>
+</html>

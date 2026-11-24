@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:lang="${#locale.language}">
+<head th:replace="~{header/layout :: head(#{error.title})}"></head>
+<body>
+<main>
+    <h1 th:text="${status} ?: 'Error'">500</h1>
+    <h2 th:if="${errorPhrase}" th:text="${errorPhrase}">Internal Server Error</h2>
+    <p th:text="${message} ?: #{error.unexpected}">Something went wrong</p>
+    <p th:if="${path}" th:text="${path}"></p>
+
+    <a th:href="@{/books/allBooks}" th:text="#{error.backHome}">Back to home</a>
+</main>
+</body>
+</html>

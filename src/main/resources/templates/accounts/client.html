@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{nav.profile}">Client Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<h1 th:text="#{nav.profile}">Profile</h1>
+<a th:href="@{/books/allBooks}" th:text="#{books.title}">Books</a>
+<a th:href="@{/orders/my}" th:text="#{nav.myOrders}">My Orders</a>
+</body>
+</html>

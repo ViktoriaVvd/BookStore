@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{nav.employees}">Employee Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<h1 th:text="#{nav.employees}">Employees</h1>
+<a th:href="@{/books/allBooks}" th:text="#{books.title}">Books</a>
+<a th:href="@{/orders}" th:text="#{nav.orders}">Orders</a>
+<a th:href="@{/clients}" th:text="#{nav.clients}">Clients</a>
+</body>
+</html>

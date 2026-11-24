@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{header/layout :: head(#{books.title})}"></head>
+<body>
+<div th:replace="~{header/layout :: navbar}"></div>
+<main>
+    <h1 th:text="#{books.title}">Books</h1>
+    <div th:if="${successMessage}" th:text="${successMessage}"></div>
+
+    <form th:action="@{/books/allBooks}" method="get">
+        <input type="text" name="keyword" th:value="${keyword}"
+               th:placeholder="#{books.searchPlaceholder}">
+        <button type="submit" th:text="#{books.search}">Search</button>
+    </form>
+
+    <div sec:authorize="hasRole('EMPLOYEE')">
+        <a th:href="@{/books/add}" th:text="#{books.add}">Add Book</a>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th th:text="#{book.name}">Name</th>
+            <th th:text="#{book.author}">Author</th>
+            <th th:text="#{book.price}">Price</th>
+            <th sec:authorize="hasRole('EMPLOYEE')" th:text="#{actions}">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="book : ${booksPage.content}">
+            <td>
+                <!-- авторизований: перехід на сторінку книги -->
+                <a sec:authorize="isAuthenticated()"
+                   th:href="@{/books/details/{name}(name=${book.name})}"
+                   th:text="${book.name}">Title</a>
+                <!-- анонім: відкривається діалог -->
+                <a sec:authorize="isAnonymous()" href="#"
+                   th:text="${book.name}"
+                   onclick="document.getElementById('loginDialog').showModal(); return false;">Title</a>
+            </td>
+            <td th:text="${book.author}">Author</td>
+            <td th:text="${book.price}">0.00</td>
+            <td sec:authorize="hasRole('EMPLOYEE')">
+                <a th:href="@{/books/edit/{name}(name=${book.name})}" th:text="#{edit}">Edit</a>
+                <form th:action="@{/books/delete/{name}(name=${book.name})}" method="post"
+                      style="display:inline">
+                    <button type="submit" th:text="#{delete}">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <nav th:if="${booksPage.totalPages > 1}">
+        <a th:if="${booksPage.hasPrevious()}"
+           th:href="@{/books/allBooks(page=${booksPage.number - 1}, keyword=${keyword})}"
+           th:text="#{pagination.prev}">Previous</a>
+
+        <span th:each="i : ${#numbers.sequence(0, booksPage.totalPages - 1)}">
+            <strong th:if="${i == booksPage.number}" th:text="${i + 1}">1</strong>
+            <a th:unless="${i == booksPage.number}"
+               th:href="@{/books/allBooks(page=${i}, keyword=${keyword})}"
+               th:text="${i + 1}">1</a>
+        </span>
+
+        <a th:if="${booksPage.hasNext()}"
+           th:href="@{/books/allBooks(page=${booksPage.number + 1}, keyword=${keyword})}"
+           th:text="#{pagination.next}">Next</a>
+    </nav>
+    <dialog id="loginDialog" sec:authorize="isAnonymous()">
+        <p th:text="#{auth.loginRequired}">Please log in to view book details.</p>
+        <a th:href="@{/login}" th:text="#{auth.login}">Login</a>
+        <button type="button"
+                onclick="this.closest('dialog').close()"
+                th:text="#{cancel}">Cancel</button>
+    </dialog>
+</main>
+</body>
+</html>
