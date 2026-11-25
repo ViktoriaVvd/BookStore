@@ -17,11 +17,8 @@ public class User {
     private Long id;
     @Column(nullable = false, unique = true)
     private String email;
-    @Column(name = "PASSWORD", nullable = false)
-    private String passwordHash;
+    @Column(nullable = false)
+    private String password;
     @Column(nullable = false)
     private String name;
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private Role role;
 }

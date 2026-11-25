@@ -1,31 +1,30 @@
 package com.epam.rd.autocode.spring.project.model;
 
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.EqualsAndHashCode;
 
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "EMPLOYEES")
+@Table(name = "employees")
 @Data
-@AllArgsConstructor
-@NoArgsConstructor
-public class Employee{
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @Column(nullable = false, unique = true)
-    private String email;
-    @Column(nullable = false)
-    private String password;
-    @Column(nullable = false)
-    private String name;
+@EqualsAndHashCode(callSuper = true)
+public class Employee extends User {
+
     private String phone;
+
     @Column(name = "birth_date")
     private LocalDate birthDate;
-    @Column(nullable = false)
-    private Boolean active;
 
+    public Employee() {
+    }
+
+    public Employee(Long id, String email, String password, String name, String phone, LocalDate birthDate) {
+        super(id, email, password, name);
+        this.phone = phone;
+        this.birthDate = birthDate;
+    }
 }

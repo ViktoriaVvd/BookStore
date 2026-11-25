@@ -32,6 +32,4 @@ public class EmployeeDTO{
 
     @Past(message = "{validation.employee.birthDate.past}")
     private LocalDate birthDate;
-
-    private Boolean active;
 }

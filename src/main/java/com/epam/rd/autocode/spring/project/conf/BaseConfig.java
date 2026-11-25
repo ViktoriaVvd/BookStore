@@ -7,6 +7,7 @@ import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.repo.ClientRepository;
 import com.epam.rd.autocode.spring.project.repo.EmployeeRepository;
 import com.epam.rd.autocode.spring.project.repo.UserRepository;
+import com.epam.rd.autocode.spring.project.service.impl.ClientStatusService;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.boot.CommandLineRunner;
@@ -32,12 +33,14 @@ public class BaseConfig {
             UserRepository userRepository,
             ClientRepository clientRepository,
             EmployeeRepository employeeRepository,
+            ClientStatusService clientStatusService,
             PasswordEncoder passwordEncoder) {
         return args -> {
             for (Client client : clientRepository.findAll()) {
                 syncUser(
                         userRepository,
                         passwordEncoder,
+                        clientStatusService,
                         client.getEmail(),
                         client.getName(),
                         client.getPassword(),
@@ -48,6 +51,7 @@ public class BaseConfig {
                 syncUser(
                         userRepository,
                         passwordEncoder,
+                        clientStatusService,
                         employee.getEmail(),
                         employee.getName(),
                         employee.getPassword(),
@@ -55,9 +59,9 @@ public class BaseConfig {
             }
 
             for (User user : userRepository.findAll()) {
-                String currentHash = user.getPasswordHash();
+                String currentHash = user.getPassword();
                 if (currentHash != null && !isBCryptHash(currentHash)) {
-                    user.setPasswordHash(passwordEncoder.encode(currentHash));
+                    user.setPassword(passwordEncoder.encode(currentHash));
                     userRepository.save(user);
                 }
             }
@@ -67,6 +71,7 @@ public class BaseConfig {
     private void syncUser(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
+            ClientStatusService clientStatusService,
             String email,
             String name,
             String rawOrHashedPassword,
@@ -91,13 +96,9 @@ public class BaseConfig {
                 existing.setName(resolvedName);
                 changed = true;
             }
-            if (existing.getRole() == null) {
-                existing.setRole(role);
-                changed = true;
-            }
-            if ((existing.getPasswordHash() == null || !isBCryptHash(existing.getPasswordHash()))
+            if ((existing.getPassword() == null || !isBCryptHash(existing.getPassword()))
                     && encodedOrExisting != null) {
-                existing.setPasswordHash(encodedOrExisting);
+                existing.setPassword(encodedOrExisting);
                 changed = true;
             }
             if (changed) {
@@ -107,10 +108,13 @@ public class BaseConfig {
             User newUser = new User();
             newUser.setEmail(normalizedEmail);
             newUser.setName(resolvedName);
-            newUser.setPasswordHash(encodedOrExisting);
-            newUser.setRole(role);
+            newUser.setPassword(encodedOrExisting);
             userRepository.save(newUser);
         });
+
+        if (clientStatusService != null && role == Role.CLIENT) {
+            clientStatusService.setActive(normalizedEmail, true);
+        }
     }
 
     private boolean isBCryptHash(String value) {

@@ -44,9 +44,6 @@ public class EmployeeServiceImpl implements EmployeeService {
     public EmployeeDTO updateEmployeeByEmail(String email, EmployeeDTO updateEmployee) {
         Employee employee = employeeRepository.findByEmail(email)
                 .orElseThrow(() -> new NotFoundException("error.employee.notFound"));
-        if (updateEmployee.getActive() != null) {
-            employee.setActive(updateEmployee.getActive());
-        }
         Employee savedEmployee = employeeRepository.save(employee);
         return modelMapper.map(savedEmployee, EmployeeDTO.class);
     }
@@ -69,10 +66,6 @@ public class EmployeeServiceImpl implements EmployeeService {
         if (employee.getPassword() != null && !employee.getPassword().isBlank()) {
             entity.setPassword(passwordEncoder.encode(employee.getPassword()));
         }
-        if (entity.getActive() == null) {
-            entity.setActive(true);
-        }
-
         Employee savedEmployee = employeeRepository.save(entity);
         return modelMapper.map(savedEmployee, EmployeeDTO.class);
     }

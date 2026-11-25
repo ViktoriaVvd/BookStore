@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ClientDTO {
+
     @NotBlank(message = "{validation.client.email.notBlank}")
     @Email(message = "{validation.client.email.invalid}")
     private String email;
@@ -30,6 +31,4 @@ public class ClientDTO {
     @NotNull(message = "{validation.client.balance.notNull}")
     @DecimalMin(value = "0.00", message = "{validation.client.balance.min}")
     private BigDecimal balance;
-
-    private Boolean active;
 }

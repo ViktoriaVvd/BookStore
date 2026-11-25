@@ -55,27 +55,22 @@ public class OrderServiceImpl implements OrderService {
     public OrderDTO addOrder(OrderDTO orderDTO) {
         Client client = clientRepository.findByEmail(orderDTO.getClientEmail())
                 .orElseThrow(() -> new NotFoundException("error.client.notFound"));
-
         Employee employee = null;
         if (orderDTO.getEmployeeEmail() != null && !orderDTO.getEmployeeEmail().isBlank()) {
             employee = employeeRepository.findByEmail(orderDTO.getEmployeeEmail())
                     .orElseThrow(() -> new NotFoundException("error.employee.notFound"));
         }
-
         Order order = new Order();
         order.setClient(client);
         order.setEmployee(employee);
         order.setOrderDate(orderDTO.getOrderDate() != null ? orderDTO.getOrderDate() : LocalDateTime.now());
-
         List<BookItem> items = new ArrayList<>();
         BigDecimal totalPrice = BigDecimal.ZERO;
-
         if (orderDTO.getBookItems() != null) {
             for (BookItemDTO itemDTO : orderDTO.getBookItems()) {
-                String bookName = itemDTO.getBook() != null ? itemDTO.getBook().getName() : null;
+                String bookName = itemDTO.getBookName() != null ? itemDTO.getBookName().trim() : null;
                 Book book = bookRepository.findByName(bookName)
                         .orElseThrow(() -> new NotFoundException("error.book.notFound"));
-
                 int quantity = itemDTO.getQuantity() != null ? itemDTO.getQuantity() : 1;
                 BigDecimal bookPrice = book.getPrice() != null ? book.getPrice() : BigDecimal.ZERO;
 

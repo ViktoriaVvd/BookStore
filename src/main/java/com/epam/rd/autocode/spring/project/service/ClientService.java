@@ -16,4 +16,6 @@ public interface ClientService {
     void deleteClientByEmail(String email);
 
     ClientDTO addClient(ClientDTO client);
+
+    boolean isActive(String email);
 }

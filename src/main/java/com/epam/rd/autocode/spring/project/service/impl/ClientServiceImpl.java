@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.spring.project.service.impl;
 
+import com.epam.rd.autocode.spring.project.conf.BookUserDetailsService;
 import com.epam.rd.autocode.spring.project.dto.ClientDTO;
 import com.epam.rd.autocode.spring.project.dto.ClientUpdateDTO;
 import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
@@ -9,6 +10,7 @@ import com.epam.rd.autocode.spring.project.repo.ClientRepository;
 import com.epam.rd.autocode.spring.project.service.ClientService;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +26,8 @@ public class ClientServiceImpl implements ClientService {
     private final ClientRepository clientRepository;
     private final ModelMapper modelMapper;
     private final PasswordEncoder passwordEncoder;
+    private final BookUserDetailsService bookUserDetailsService;
+    private final ClientStatusService clientStatusService;
 
     @Override
     public List<ClientDTO> getAllClients() {
@@ -51,8 +55,9 @@ public class ClientServiceImpl implements ClientService {
         if (updateClient.getBalance() != null) {
             client.setBalance(updateClient.getBalance());
         }
+
         if (updateClient.getActive() != null) {
-            client.setActive(updateClient.getActive());
+            clientStatusService.setActive(normalizedEmail, updateClient.getActive());
         }
 
         Client savedClient = clientRepository.save(client);
@@ -85,11 +90,15 @@ public class ClientServiceImpl implements ClientService {
         if (entity.getBalance() == null) {
             entity.setBalance(BigDecimal.ZERO);
         }
-        if (entity.getActive() == null) {
-            entity.setActive(true);
-        }
+
         Client savedClient = clientRepository.save(entity);
         return modelMapper.map(savedClient, ClientDTO.class);
+    }
+
+    @Override
+    public boolean isActive(String email) {
+        UserDetails userDetails = bookUserDetailsService.loadUserByUsername(email);
+        return userDetails.isEnabled() && userDetails.isAccountNonLocked();
     }
 
     private String normalizeEmail(String email) {

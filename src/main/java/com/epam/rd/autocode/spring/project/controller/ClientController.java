@@ -35,9 +35,10 @@ public class ClientController {
     @PreAuthorize("hasRole('EMPLOYEE')")
     public String showEditForm(@PathVariable String email, Model model) {
         ClientDTO client = clientService.getClientByEmail(email);
+        boolean active = clientService.isActive(email);
         ClientUpdateDTO updateDTO = new ClientUpdateDTO();
         updateDTO.setBalance(client.getBalance());
-        updateDTO.setActive(client.getActive());
+        updateDTO.setActive(active);
         model.addAttribute("clientEmail", email);
         model.addAttribute("clientUpdate", updateDTO);
         return "clients/edit";

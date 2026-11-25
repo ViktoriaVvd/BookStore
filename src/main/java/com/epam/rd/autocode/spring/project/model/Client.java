@@ -1,29 +1,28 @@
 package com.epam.rd.autocode.spring.project.model;
 
-import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.EqualsAndHashCode;
 
 import java.math.BigDecimal;
 
 @Entity
 @Table(name = "CLIENTS")
 @Data
-@AllArgsConstructor
-@NoArgsConstructor
-public class Client {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    @Column(nullable = false, unique = true)
-    private String email;
-    @Column(nullable = false)
-    private String password;
-    @Column(nullable = false)
-    private String name;
+@EqualsAndHashCode(callSuper = true)
+public class Client extends User {
+
     @Column(nullable = false)
     private BigDecimal balance;
-    @Column(nullable = false)
-    private Boolean active;
+
+    public Client(Long id, String email, String password, String name, BigDecimal balance) {
+        super(id, email, password, name);
+        this.balance = balance;
+    }
+
+    public Client() {
+
+    }
 }
