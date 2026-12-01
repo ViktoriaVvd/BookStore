@@ -1,0 +1,3 @@
+.auth-page { text-align: center; }
+.auth-page p { color: var(--text-secondary, #5A665E); }
+.auth.login { text-align: center; }

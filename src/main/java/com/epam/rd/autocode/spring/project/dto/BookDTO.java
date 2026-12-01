@@ -1,11 +1,13 @@
 package com.epam.rd.autocode.spring.project.dto;
 
 import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
+import com.epam.rd.autocode.spring.project.model.enums.Genre;
 import com.epam.rd.autocode.spring.project.model.enums.Language;
 import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -18,8 +20,7 @@ public class BookDTO{
     @Size(max = 255, message = "{validation.book.name.size}")
     private String name;
 
-    @NotBlank(message = "{validation.book.genre.notBlank}")
-    @Size(max = 100, message = "{validation.book.genre.size}")
+    @NotBlank(message = "{validation.book.genre.notNull}")
     private String genre;
 
     @NotNull(message = "{validation.book.ageGroup.notNull}")
@@ -30,6 +31,7 @@ public class BookDTO{
     private BigDecimal price;
 
     @PastOrPresent(message = "{validation.book.publicationDate.pastOrPresent}")
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate publicationDate;
 
     @NotBlank(message = "{validation.book.author.notBlank}")

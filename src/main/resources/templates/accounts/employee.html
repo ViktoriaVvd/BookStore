@@ -1,14 +1,43 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main_layout :: layout(~{::title}, ~{::main}, ~{::link})}">
 <head>
-    <meta charset="UTF-8">
-    <title th:text="#{nav.employees}">Employee Dashboard</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <title th:text="#{profile.title}">Profile</title>
+    <link rel="stylesheet" th:href="@{/css/forms.css}">
 </head>
 <body>
-<h1 th:text="#{nav.employees}">Employees</h1>
-<a th:href="@{/books/allBooks}" th:text="#{books.title}">Books</a>
-<a th:href="@{/orders}" th:text="#{nav.orders}">Orders</a>
-<a th:href="@{/clients}" th:text="#{nav.clients}">Clients</a>
+<main class="narrow">
+    <h1 th:text="#{profile.title}">Profile</h1>
+    <div class="message" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+    <form class="form-card" method="post" th:object="${employee}" th:action="@{/profile/employee}">
+        <div class="field">
+            <label for="email" th:text="#{profile.email}">Email</label>
+            <input id="email" type="email" th:value="*{email}" readonly>
+        </div>
+
+        <div class="field">
+            <label for="name" th:text="#{profile.name}">Name</label>
+            <input id="name" type="text" th:field="*{name}" required>
+            <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+        </div>
+
+        <div class="field">
+            <label for="phone" th:text="#{profile.phone}">Phone</label>
+            <input id="phone" type="tel" th:field="*{phone}">
+            <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+        </div>
+
+        <div class="field">
+            <label for="birthDate" th:text="#{profile.birthDate}">Birth date</label>
+            <input id="birthDate" type="date" th:field="*{birthDate}">
+            <span class="field-error" th:if="${#fields.hasErrors('birthDate')}" th:errors="*{birthDate}"></span>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn" th:text="#{save}">Save</button>
+        </div>
+    </form>
+</main>
 </body>
 </html>

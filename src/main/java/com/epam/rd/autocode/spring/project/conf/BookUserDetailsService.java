@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.spring.project.conf;
 
+import com.epam.rd.autocode.spring.project.model.Admin;
 import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.repo.ClientRepository;
 import com.epam.rd.autocode.spring.project.repo.EmployeeRepository;
@@ -18,7 +19,10 @@ public class BookUserDetailsService implements UserDetailsService {
     private final EmployeeRepository employeeRepository;
     private final ClientStatusService clientStatusService;
 
-    public BookUserDetailsService(UserRepository repository, ClientRepository clientRepository, EmployeeRepository employeeRepository, ClientStatusService clientStatusService) {
+    public BookUserDetailsService(UserRepository repository,
+                                  ClientRepository clientRepository,
+                                  EmployeeRepository employeeRepository,
+                                  ClientStatusService clientStatusService) {
         this.repository = repository;
         this.clientRepository = clientRepository;
         this.employeeRepository = employeeRepository;
@@ -27,19 +31,35 @@ public class BookUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        String normalizedEmail = email == null ? "" : email.trim();
+        String normalizedEmail = email == null ? "" : email.trim().toLowerCase();
         var user = repository.findByEmail(normalizedEmail)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + normalizedEmail));
-        Role role = resolveRole(normalizedEmail);
-        boolean active = isUserActive(normalizedEmail, role);
+
+        Role role = resolveRole(user, normalizedEmail);
+        boolean blocked = false;
+
+        if (role == Role.CLIENT) {
+            var client = clientRepository.findByEmail(normalizedEmail);
+            if (client.isPresent()) {
+                blocked = Boolean.TRUE.equals(client.get().isBlocked());
+            }
+        }
+
+        boolean active = role != Role.CLIENT || clientStatusService.isActive(normalizedEmail);
+
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getEmail())
                 .password(user.getPassword())
                 .roles(role.name())
                 .disabled(!active)
+                .accountLocked(blocked)
                 .build();
     }
-    private Role resolveRole(String email) {
+
+    private Role resolveRole(Object user, String email) {
+        if (user instanceof Admin) {
+            return Role.ADMIN;
+        }
         if (employeeRepository.findByEmail(email).isPresent()) {
             return Role.EMPLOYEE;
         }
@@ -47,12 +67,5 @@ public class BookUserDetailsService implements UserDetailsService {
             return Role.CLIENT;
         }
         return Role.CLIENT;
-    }
-
-    private boolean isUserActive(String email, Role role) {
-        if (role == Role.EMPLOYEE) {
-            return true;
-        }
-        return clientStatusService.isActive(email);
     }
 }

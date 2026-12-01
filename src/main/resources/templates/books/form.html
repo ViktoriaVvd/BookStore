@@ -1,36 +1,99 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{header/layout :: head(${isEdit} ? #{books.edit} : #{books.add})}"></head>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main_layout :: layout(~{::title}, ~{::main}, ~{::link})}">
+<head>
+    <title th:text="${isEdit} ? #{books.form.editTitle} : #{books.form.addTitle}">Book</title>
+    <link rel="stylesheet" th:href="@{/css/forms.css}">
+</head>
 <body>
-<div th:replace="~{header/layout :: navbar}"></div>
-
-<main>
-    <h1 th:text="${isEdit} ? #{books.edit} : #{books.add}">Book Form</h1>
+<main class="narrow">
+    <h1 class="form-title" th:text="${isEdit} ? #{books.form.editTitle} : #{books.form.addTitle}">Book</h1>
 
     <form th:action="${isEdit} ? @{/books/edit/{name}(name=${originalName})} : @{/books/add}"
           th:object="${book}"
-          method="post">
+          method="post"
+          novalidate>
+        <div class="field-row">
+            <div class="field">
+                <label for="name" th:text="#{book.name}">Name</label>
+                <input id="name" type="text" th:field="*{name}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+            </div>
 
-        <div>
-            <label for="name" th:text="#{book.name}">Name</label>
-            <input id="name" type="text" th:field="*{name}">
-            <div th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            <div class="field">
+                <label for="author" th:text="#{book.author}">Author</label>
+                <input id="author" type="text" th:field="*{author}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></span>
+            </div>
         </div>
 
-        <div>
-            <label for="author" th:text="#{book.author}">Author</label>
-            <input id="author" type="text" th:field="*{author}">
-            <div th:if="${#fields.hasErrors('author')}" th:errors="*{author}"></div>
+        <div class="field-row">
+            <div class="field">
+                <label for="genre" th:text="#{book.genre}">Genre</label>
+                <select id="genre" th:field="*{genre}" required>
+                    <option value="" th:text="#{book.genre.placeholder}"></option>
+                    <option th:each="g : ${genres}"
+                            th:value="${g}"
+                            th:text="${g}">Genre</option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('genre')}" th:errors="*{genre}"></span>
+            </div>
+
+            <div class="field">
+                <label for="publicationDate" th:text="#{book.publicationDate}">Publication date</label>
+                <input id="publicationDate" type="date" th:field="*{publicationDate}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('publicationDate')}" th:errors="*{publicationDate}"></span>
+            </div>
         </div>
 
-        <div>
-            <label for="price" th:text="#{book.price}">Price</label>
-            <input id="price" type="number" step="0.01" th:field="*{price}">
-            <div th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+        <div class="field-row field-row--3">
+            <div class="field">
+                <label for="ageGroup" th:text="#{book.ageGroup}">Age group</label>
+                <select id="ageGroup" th:field="*{ageGroup}">
+                    <option th:each="a : ${ageGroups}" th:value="${a}" th:text="${a}"></option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('ageGroup')}" th:errors="*{ageGroup}"></span>
+            </div>
+
+            <div class="field">
+                <label for="language" th:text="#{book.language}">Language</label>
+                <select id="language" th:field="*{language}">
+                    <option th:each="l : ${languages}" th:value="${l}" th:text="${l}"></option>
+                </select>
+                <span class="field-error" th:if="${#fields.hasErrors('language')}" th:errors="*{language}"></span>
+            </div>
+
+            <div class="field">
+                <label for="price" th:text="#{book.price}">Price</label>
+                <input id="price" type="number" step="0.01" min="0" th:field="*{price}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></span>
+            </div>
         </div>
 
-        <button type="submit" th:text="#{save}">Save</button>
-        <a th:href="@{/books/allBooks}" th:text="#{cancel}">Cancel</a>
+        <div class="field-row field-row--wide-first">
+            <div class="field">
+                <label for="characteristics" th:text="#{book.characteristics}">Characteristics</label>
+                <input id="characteristics" type="text" th:field="*{characteristics}">
+                <span class="field-error" th:if="${#fields.hasErrors('characteristics')}" th:errors="*{characteristics}"></span>
+            </div>
+
+            <div class="field">
+                <label for="pages" th:text="#{book.pages}">Pages</label>
+                <input id="pages" type="number" min="1" th:field="*{pages}" required>
+                <span class="field-error" th:if="${#fields.hasErrors('pages')}" th:errors="*{pages}"></span>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="description" th:text="#{book.description}">Description</label>
+            <textarea id="description" rows="2" th:field="*{description}"></textarea>
+            <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn" th:text="#{save}">Save</button>
+            <a class="btn btn-secondary" th:href="@{/books/allBooks}" th:text="#{cancel}">Cancel</a>
+        </div>
     </form>
 </main>
 </body>

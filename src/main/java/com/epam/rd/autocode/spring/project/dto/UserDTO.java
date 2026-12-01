@@ -24,5 +24,4 @@ public class UserDTO {
     @Size(max = 255, message = "{validation.user.name.size}")
     private String name;
 
-    private Role role;
 }

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header th:fragment="navbar" class="site-header">
+    <nav class="main-nav">
+        <div class="nav-group">
+            <a sec:authorize="!hasRole('ADMIN')" th:href="@{/books/allBooks}" th:text="#{nav.books}">Books</a>
+            <th:block th:replace="~{layouts/client :: links}"/>
+            <th:block th:replace="~{layouts/employee :: links}"/>
+            <th:block th:replace="~{layouts/admin :: links}"/>
+        </div>
+        <a sec:authorize="hasRole('CLIENT')" th:href="@{/cart}" class="cart-link">
+            <span th:text="#{cart.title}">Cart</span>
+            <span class="cart-badge" th:text="${cartCount != null} ? ${cartCount} : 0">0</span>
+        </a>
+        <span sec:authorize="hasRole('CLIENT')" class="balance"
+              th:if="${clientBalance != null}">
+            <span th:text="#{nav.balance}">Balance</span>:
+            <strong th:text="${#numbers.formatDecimal(clientBalance, 1, 'COMMA', 2, 'POINT')}">0.00</strong>
+        </span>
+        <div class="nav-group">
+            <span class="lang">
+                <a th:href="@{''(lang='en')}">EN</a> |
+                <a th:href="@{''(lang='uk')}">UK</a>
+            </span>
+            <th:block sec:authorize="isAuthenticated()">
+                <a sec:authorize="hasRole('CLIENT')" href="#" data-open-profile
+                   th:href="@{/profile}" th:text="#{nav.profile}">Profile</a>
+                <span th:text="${#authentication.name}">user@mail.com</span>
+                <form th:action="@{/logout}" method="post" class="inline-form">
+                    <button type="submit" th:text="#{auth.logout}">Logout</button>
+                </form>
+            </th:block>
+            <a sec:authorize="isAnonymous()" href="#" data-open-login
+               th:href="@{/login}" th:text="#{auth.login}">Login</a>
+            <a sec:authorize="isAnonymous()" th:href="@{/register}" th:text="#{auth.register}">Register</a>
+        </div>
+    </nav>
+</header>
+<dialog th:fragment="loginDialog" id="loginDialog" sec:authorize="isAnonymous()">
+    <h2 th:text="#{auth.login}">Login</h2>
+    <p th:text="#{auth.loginRequired}">Please log in.</p>
+    <div class="error" th:if="${param.error}" th:text="#{auth.invalidCredentials}">
+        Invalid email or password
+    </div>
+    <form th:action="@{/login}" method="post">
+        <div>
+            <label for="loginEmail" th:text="#{user.email}">Email</label>
+            <input id="loginEmail" type="email" name="email" required>
+        </div>
+        <div>
+            <label for="loginPassword" th:text="#{user.password}">Password</label>
+            <input id="loginPassword" type="password" name="password" required>
+        </div>
+        <div class="actions">
+            <button type="submit" th:text="#{auth.login}">Login</button>
+            <button type="button" class="btn-secondary" data-close-dialog
+                    th:text="#{cancel}">Cancel</button>
+        </div>
+    </form>
+</dialog>
+<dialog th:fragment="profileDialog" id="profileDialog" class="profile-dialog"
+        sec:authorize="hasRole('CLIENT')">
+    <h2 th:text="#{profile.title}">Profile</h2>
+
+    <form th:action="@{/profile/client}" method="post">
+        <div class="pd-field">
+            <label for="pdEmail" th:text="#{profile.email}">Email</label>
+            <input id="pdEmail" type="email" th:value="${#authentication.name}" readonly>
+        </div>
+        <div class="pd-field">
+            <label for="pdName" th:text="#{profile.name}">Name</label>
+            <input id="pdName" type="text" name="name" th:value="${clientName}"
+                   required maxlength="255" autocomplete="off">
+        </div>
+        <div class="actions">
+            <button type="submit" class="btn" th:text="#{save}">Save</button>
+            <button type="button" class="btn-secondary" data-close-dialog
+                    th:text="#{cancel}">Cancel</button>
+        </div>
+    </form>
+</dialog>
+</body>
+</html>

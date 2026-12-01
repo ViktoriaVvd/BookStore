@@ -1,13 +1,15 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title th:text="#{nav.profile}">Client Dashboard</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-</head>
-<body>
-<h1 th:text="#{nav.profile}">Profile</h1>
-<a th:href="@{/books/allBooks}" th:text="#{books.title}">Books</a>
-<a th:href="@{/orders/my}" th:text="#{nav.myOrders}">My Orders</a>
-</body>
-</html>
+<div class="message" th:if="${successMessage}" th:text="#{${successMessage}}"></div>
+<form class="form-card" method="post" th:object="${profileForm}" th:action="@{/profile/client}">
+    <div class="field">
+        <label for="email" th:text="#{profile.email}">Email</label>
+        <input id="email" type="email" th:value="${client.email}" readonly>
+    </div>
+    <div class="field">
+        <label for="name" th:text="#{profile.name}">Name</label>
+        <input id="name" type="text" th:field="*{name}" required maxlength="255">
+        <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+    </div>
+    <div class="actions">
+        <button type="submit" class="btn" th:text="#{save}">Save</button>
+    </div>
+</form>

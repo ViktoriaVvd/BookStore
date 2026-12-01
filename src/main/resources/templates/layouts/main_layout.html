@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout(title, content, pageCss)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${title}">Bookstore</title>
+    <link rel="stylesheet" th:href="@{/css/colors.css}">
+    <link rel="stylesheet" th:href="@{/css/layouts/main_layout.css}">
+    <link rel="stylesheet" th:href="@{/css/layouts/header.css}">
+    <th:block th:replace="${pageCss}"/>
+    <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<header th:replace="~{layouts/header :: navbar}"></header>
+<th:block th:replace="${content}"/>
+<div th:replace="~{layouts/header :: loginDialog}"></div>
+<div th:replace="~{layouts/header :: profileDialog}"></div>
+</body>
+</html>

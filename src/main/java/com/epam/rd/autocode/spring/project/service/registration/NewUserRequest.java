@@ -7,8 +7,14 @@ import jakarta.validation.constraints.Size;
 
 public record NewUserRequest(
         Role role,
-        @NotBlank @Email String email,
-        @NotBlank @Size(min = 8) String password,
-        @NotBlank String name
-) {
+        @NotBlank(message = "{validation.client.name.notBlank}")
+        @Size(max = 255, message = "{validation.client.name.size}")
+        String name,
+        @NotBlank(message = "{validation.client.email.notBlank}")
+        @Email(message = "{validation.client.email.invalid}")
+        String email,
+        @NotBlank(message = "{validation.user.password.notBlank}")
+        @Size(min = 8, max = 255, message = "{validation.user.password.size}")
+        String password) {
+
 }

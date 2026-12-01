@@ -1,0 +1,18 @@
+:root {
+    --bg-page: #F6EFE5;
+    --bg-surface: #FFFFFF;
+    --bg-card: #FAF6F0;
+    --bg-accent-soft: #E7C7B2;
+
+    --text-primary: #3D1720;
+    --text-secondary: #5A665E;
+    --text-on-accent: #F6EFE5;
+
+    --color-primary: #3E5648;
+    --color-primary-hover: #2F4337;
+    --color-secondary: #4A1823;
+    --color-secondary-hover: #361018;
+
+    --border-color: #DFD3C3;
+    --shadow-card: 0 6px 16px rgba(55, 68, 59, 0.08);
+}

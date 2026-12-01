@@ -1,6 +1,5 @@
 package com.epam.rd.autocode.spring.project.repo;
 
-import com.epam.rd.autocode.spring.project.model.Client;
 import com.epam.rd.autocode.spring.project.model.Employee;
 import org.springframework.data.jpa.repository.JpaRepository;
 

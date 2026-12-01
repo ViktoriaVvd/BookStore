@@ -31,4 +31,5 @@ public class ClientDTO {
     @NotNull(message = "{validation.client.balance.notNull}")
     @DecimalMin(value = "0.00", message = "{validation.client.balance.min}")
     private BigDecimal balance;
+
 }

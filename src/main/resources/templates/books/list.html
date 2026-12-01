@@ -1,79 +1,98 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-<head th:replace="~{header/layout :: head(#{books.title})}"></head>
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layouts/main_layout :: layout(~{::title}, ~{::main}, ~{::link})}">
+<head>
+    <title th:text="#{books.title}">Books</title>
+    <link rel="stylesheet" th:href="@{/css/books/list.css}">
+    <link rel="stylesheet" th:href="@{/css/books/books_details.css}">
+</head>
 <body>
-<div th:replace="~{header/layout :: navbar}"></div>
 <main>
     <h1 th:text="#{books.title}">Books</h1>
-    <div th:if="${successMessage}" th:text="${successMessage}"></div>
+    <div class="message" th:if="${successMessage}" th:text="#{${successMessage}}"></div>
 
-    <form th:action="@{/books/allBooks}" method="get">
+    <form class="search-form" th:action="@{/books/allBooks}" method="get">
         <input type="text" name="keyword" th:value="${keyword}"
                th:placeholder="#{books.searchPlaceholder}">
         <button type="submit" th:text="#{books.search}">Search</button>
     </form>
 
-    <div sec:authorize="hasRole('EMPLOYEE')">
-        <a th:href="@{/books/add}" th:text="#{books.add}">Add Book</a>
+    <div class="toolbar" sec:authorize="hasRole('EMPLOYEE')">
+        <a class="btn" th:href="@{/books/add}" th:text="#{books.add}">Add Book</a>
     </div>
 
-    <table>
-        <thead>
-        <tr>
-            <th th:text="#{book.name}">Name</th>
-            <th th:text="#{book.author}">Author</th>
-            <th th:text="#{book.price}">Price</th>
-            <th sec:authorize="hasRole('EMPLOYEE')" th:text="#{actions}">Actions</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="book : ${booksPage.content}">
-            <td>
-                <!-- авторизований: перехід на сторінку книги -->
-                <a sec:authorize="isAuthenticated()"
+    <div class="books-row">
+        <div class="book-card" th:each="book : ${booksPage.content}">
+            <h3 class="book-title">
+                <a sec:authorize="isAuthenticated()" data-book-details
                    th:href="@{/books/details/{name}(name=${book.name})}"
+                   th:data-name="${book.name}"
+                   th:data-author="${book.author}"
+                   th:data-genre="${book.genre}"
+                   th:data-age-group="${book.ageGroup}"
+                   th:data-language="${book.language}"
+                   th:data-price="${book.price}"
+                   th:data-date="${#temporals.format(book.publicationDate, 'dd.MM.yyyy')}"
+                   th:data-pages="${book.pages}"
+                   th:data-characteristics="${book.characteristics}"
+                   th:data-description="${book.description}"
                    th:text="${book.name}">Title</a>
-                <!-- анонім: відкривається діалог -->
-                <a sec:authorize="isAnonymous()" href="#"
-                   th:text="${book.name}"
-                   onclick="document.getElementById('loginDialog').showModal(); return false;">Title</a>
-            </td>
-            <td th:text="${book.author}">Author</td>
-            <td th:text="${book.price}">0.00</td>
-            <td sec:authorize="hasRole('EMPLOYEE')">
-                <a th:href="@{/books/edit/{name}(name=${book.name})}" th:text="#{edit}">Edit</a>
-                <form th:action="@{/books/delete/{name}(name=${book.name})}" method="post"
-                      style="display:inline">
-                    <button type="submit" th:text="#{delete}">Delete</button>
-                </form>
-            </td>
-        </tr>
-        </tbody>
-    </table>
+                <a sec:authorize="isAnonymous()" href="#" data-open-login
+                   th:text="${book.name}">Title</a>
+            </h3>
+            <p><span th:text="#{book.author}">Author</span>: <span th:text="${book.author}">Author</span></p>
+            <p><span th:text="#{book.genre}">Genre</span>: <span th:text="${book.genre}">Genre</span></p>
+            <p><span th:text="#{book.price}">Price</span>: <span th:text="${book.price}">0.00</span></p>
 
-    <nav th:if="${booksPage.totalPages > 1}">
-        <a th:if="${booksPage.hasPrevious()}"
+            <form class="cart-form" th:action="@{/cart/add}" method="post"
+                  sec:authorize="hasRole('CLIENT')">
+                <input type="hidden" name="bookName" th:value="${book.name}">
+                <input type="hidden" name="page" th:value="${booksPage.number}">
+                <input type="hidden" name="keyword" th:value="${keyword}">
+                <input type="number" name="quantity" value="1" min="1" max="99" aria-label="Quantity">
+                <button type="submit" th:text="#{cart.add}">Add to cart</button>
+            </form>
+
+            <div class="book-actions" sec:authorize="hasRole('EMPLOYEE')">
+                <a th:href="@{/books/edit/{name}(name=${book.name})}" th:text="#{edit}">Edit</a>
+                <form class="inline-form"
+                      th:action="@{/books/delete/{name}(name=${book.name})}" method="post"
+                      th:data-confirm="#{book.confirmDelete}">
+                    <button type="submit" class="btn-link" th:text="#{delete}">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <nav class="pagination" th:if="${booksPage.totalPages > 0}">
+        <a class="btn" th:if="${booksPage.hasPrevious()}"
            th:href="@{/books/allBooks(page=${booksPage.number - 1}, keyword=${keyword})}"
            th:text="#{pagination.prev}">Previous</a>
-
-        <span th:each="i : ${#numbers.sequence(0, booksPage.totalPages - 1)}">
-            <strong th:if="${i == booksPage.number}" th:text="${i + 1}">1</strong>
-            <a th:unless="${i == booksPage.number}"
-               th:href="@{/books/allBooks(page=${i}, keyword=${keyword})}"
-               th:text="${i + 1}">1</a>
-        </span>
-
-        <a th:if="${booksPage.hasNext()}"
+        <span class="btn disabled" th:unless="${booksPage.hasPrevious()}"
+              th:text="#{pagination.prev}">Previous</span>
+        <a class="btn" th:if="${booksPage.hasNext()}"
            th:href="@{/books/allBooks(page=${booksPage.number + 1}, keyword=${keyword})}"
            th:text="#{pagination.next}">Next</a>
+        <span class="btn disabled" th:unless="${booksPage.hasNext()}"
+              th:text="#{pagination.next}">Next</span>
     </nav>
-    <dialog id="loginDialog" sec:authorize="isAnonymous()">
-        <p th:text="#{auth.loginRequired}">Please log in to view book details.</p>
-        <a th:href="@{/login}" th:text="#{auth.login}">Login</a>
-        <button type="button"
-                onclick="this.closest('dialog').close()"
-                th:text="#{cancel}">Cancel</button>
+    <dialog id="bookDialog" class="book-dialog" sec:authorize="isAuthenticated()">
+        <h2 data-field="name">Title</h2>
+        <div class="book-info">
+            <div data-row="author"><span class="label" th:text="#{book.author}">Author</span><span data-field="author"></span></div>
+            <div data-row="genre"><span class="label" th:text="#{book.genre}">Genre</span><span data-field="genre"></span></div>
+            <div data-row="ageGroup"><span class="label" th:text="#{book.ageGroup}">Age group</span><span data-field="ageGroup"></span></div>
+            <div data-row="language"><span class="label" th:text="#{book.language}">Language</span><span data-field="language"></span></div>
+            <div data-row="date"><span class="label" th:text="#{book.publicationDate}">Publication date</span><span data-field="date"></span></div>
+            <div data-row="pages"><span class="label" th:text="#{book.pages}">Pages</span><span data-field="pages"></span></div>
+            <div data-row="price"><span class="label" th:text="#{book.price}">Price</span><span data-field="price"></span></div>
+            <div data-row="characteristics"><span class="label" th:text="#{book.characteristics}">Characteristics</span><span data-field="characteristics"></span></div>
+            <div data-row="description" class="wide"><span class="label" th:text="#{book.description}">Description</span><span data-field="description"></span></div>
+        </div>
+        <div class="actions">
+            <button type="button" class="btn-secondary" data-close-dialog th:text="#{close}">Close</button>
+        </div>
     </dialog>
 </main>
 </body>

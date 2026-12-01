@@ -1,20 +1,14 @@
 package com.epam.rd.autocode.spring.project.controller;
 
-import com.epam.rd.autocode.spring.project.dto.ClientDTO;
 import com.epam.rd.autocode.spring.project.dto.ClientUpdateDTO;
 import com.epam.rd.autocode.spring.project.service.ClientService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
@@ -24,40 +18,32 @@ public class ClientController {
 
     private final ClientService clientService;
 
+
     @GetMapping
-    @PreAuthorize("hasRole('EMPLOYEE')")
-    public String getAllClients(Model model) {
-        model.addAttribute("clients", clientService.getAllClients());
+    public String getAllClients(
+            @RequestParam(defaultValue = "id") String sortField,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            Model model) {
+        model.addAttribute("clients", clientService.getAllClientRows(sortField, sortDir));
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
+        model.addAttribute("reverseSortDir", sortDir.equals("asc") ? "desc" : "asc");
         return "clients/list";
     }
 
-    @GetMapping("/edit/{email}")
+    @PostMapping("/balance")
     @PreAuthorize("hasRole('EMPLOYEE')")
-    public String showEditForm(@PathVariable String email, Model model) {
-        ClientDTO client = clientService.getClientByEmail(email);
-        boolean active = clientService.isActive(email);
-        ClientUpdateDTO updateDTO = new ClientUpdateDTO();
-        updateDTO.setBalance(client.getBalance());
-        updateDTO.setActive(active);
-        model.addAttribute("clientEmail", email);
-        model.addAttribute("clientUpdate", updateDTO);
-        return "clients/edit";
-    }
-
-    @PostMapping("/edit/{email}")
-    @PreAuthorize("hasRole('EMPLOYEE')")
-    public String updateClient(
-            @PathVariable String email,
-            @Valid @ModelAttribute("clientUpdate") ClientUpdateDTO updateDTO,
-            BindingResult bindingResult,
-            Model model,
-            RedirectAttributes redirectAttributes) {
+    public String updateBalance(@RequestParam String email,
+                                @Validated(ClientUpdateDTO.Balance.class)
+                                @ModelAttribute ClientUpdateDTO dto,
+                                BindingResult bindingResult,
+                                RedirectAttributes ra) {
         if (bindingResult.hasErrors()) {
-            model.addAttribute("clientEmail", email);
-            return "clients/edit";
+            ra.addFlashAttribute("errorMessage", "error.balance.invalid");
+        } else {
+            clientService.updateBalance(email, dto);
+            ra.addFlashAttribute("successMessage", "client.balanceUpdated");
         }
-        clientService.updateClientByEmail(email, updateDTO);
-        redirectAttributes.addFlashAttribute("successMessage", "Client updated successfully");
         return "redirect:/clients";
     }
 
@@ -67,7 +53,23 @@ public class ClientController {
             @PathVariable String email,
             RedirectAttributes redirectAttributes) {
         clientService.deleteClientByEmail(email);
-        redirectAttributes.addFlashAttribute("successMessage", "Client deleted successfully");
+        redirectAttributes.addFlashAttribute("successMessage", "client.deletedMessage");
+        return "redirect:/clients";
+    }
+
+    @PostMapping("/block")
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public String block(@RequestParam String email, RedirectAttributes redirectAttributes) {
+        clientService.setBlocked(email, true);
+        redirectAttributes.addFlashAttribute("successMessage", "client.blocked");
+        return "redirect:/clients";
+    }
+
+    @PostMapping("/unblock")
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public String unblock(@RequestParam String email, RedirectAttributes redirectAttributes) {
+        clientService.setBlocked(email, false);
+        redirectAttributes.addFlashAttribute("successMessage", "client.unblocked");
         return "redirect:/clients";
     }
 }

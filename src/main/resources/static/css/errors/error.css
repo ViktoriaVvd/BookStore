@@ -1,0 +1,3 @@
+.error-page { text-align: center; }
+.error-page .code { font-size: 4rem; font-weight: 700; color: var(--color-secondary, #4A1823); margin: 0; }
+.error-page p { color: var(--text-secondary, #5A665E); }

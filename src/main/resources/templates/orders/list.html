@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layouts/main_layout :: layout(~{::title}, ~{::main}, ~{::link})}">
+<head>
+    <title th:text="#{nav.orders}">Orders</title>
+    <link rel="stylesheet" th:href="@{/css/orders/list.css}">
+</head>
+<body>
+<main>
+    <h1 th:text="#{nav.orders}">Orders</h1>
+
+    <div class="message" th:if="${msg}" th:text="#{${msg}}"></div>
+
+    <p class="empty" th:if="${#lists.isEmpty(orders)}" th:text="#{orders.empty}">No orders yet</p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(orders)}">
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th th:text="#{orders.date}">Date</th>
+                <th sec:authorize="hasRole('EMPLOYEE')" th:text="#{user.email}">Client</th>
+                <th th:text="#{orders.items}">Books</th>
+                <th class="num" th:text="#{orders.price}">Price</th>
+                <th th:text="#{orders.status}">Status</th>
+                <th sec:authorize="hasRole('EMPLOYEE')"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="row : ${orders}">
+                <td th:text="${row.id}">1</td>
+                <td th:text="${#temporals.format(row.order.orderDate, 'dd.MM.yyyy HH:mm')}">01.01.2026</td>
+                <td sec:authorize="hasRole('EMPLOYEE')" th:text="${row.order.clientEmail}">client@mail.com</td>
+                <td>
+                    <ul class="order-items">
+                        <li th:each="item : ${row.order.bookItems}"
+                            th:text="${item.bookName} + ' × ' + ${item.quantity}">Book × 1</li>
+                    </ul>
+                </td>
+                <td class="num" th:text="${#numbers.formatDecimal(row.order.price, 1, 2)}">0.00</td>
+                <td>
+                    <span class="badge badge-pending" th:if="${row.status == null or row.status.name() == 'PENDING'}"
+                          th:text="#{orders.status.PENDING}">Pending</span>
+                    <span class="badge badge-ok" th:if="${row.status != null and row.status.name() == 'CONFIRMED'}"
+                          th:text="#{orders.status.CONFIRMED}">Confirmed</span>
+                    <span class="badge badge-blocked" th:if="${row.status != null and row.status.name() == 'REJECTED'}"
+                          th:text="#{orders.status.REJECTED}">Rejected</span>
+                </td>
+                <td sec:authorize="hasRole('EMPLOYEE')">
+                    <th:block th:if="${row.status == null or row.status.name() == 'PENDING'}">
+                        <form class="inline-form" th:action="@{/orders/{id}/confirm(id=${row.id})}" method="post">
+                            <button type="submit" th:text="#{orders.confirm}">Confirm</button>
+                        </form>
+                        <form class="inline-form" th:action="@{/orders/{id}/reject(id=${row.id})}" method="post"
+                              th:data-confirm="#{orders.confirmReject}">
+                            <button type="submit" class="btn-danger" th:text="#{orders.reject}">Reject</button>
+                        </form>
+                    </th:block>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main_layout :: layout(~{::title}, ~{::main}, ~{::link})}">
+<head>
+    <title th:text="#{nav.employees}">Employees</title>
+    <link rel="stylesheet" th:href="@{/css/layouts/main_layout.css}">
+</head>
+<body>
+<main>
+    <h1 th:text="#{admin.employees.title}">Employees</h1>
+
+    <div class="message" th:if="${successMessage}" th:text="#{${successMessage}}"></div>
+    <div class="message error" th:if="${errorMessage}" th:text="#{${errorMessage}}"></div>
+
+    <div class="toolbar">
+        <a class="btn" th:href="@{/employees/add}" th:text="#{employee.add}">Add</a>
+    </div>
+
+    <div class="empty" th:if="${#lists.isEmpty(employees)}" th:text="#{admin.employees.empty}">No employees</div>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(employees)}">
+        <table>
+            <thead>
+            <tr>
+                <th>
+                    <a th:href="@{/employees(sortField='name', sortDir=${sortField == 'name' ? reverseSortDir : 'asc'})}">
+                        <span th:text="#{profile.name}">Name</span>
+                        <span th:if="${sortField == 'name'}" th:text="${sortDir == 'asc' ? '↑' : '↓'}"></span>
+                    </a>
+                </th>
+                <th>
+                    <a th:href="@{/employees(sortField='email', sortDir=${sortField == 'email' ? reverseSortDir : 'asc'})}">
+                        <span th:text="#{profile.email}">Email</span>
+                        <span th:if="${sortField == 'email'}" th:text="${sortDir == 'asc' ? '↑' : '↓'}"></span>
+                    </a>
+                </th>
+                <th>
+                    <a th:href="@{/employees(sortField='phone', sortDir=${sortField == 'phone' ? reverseSortDir : 'asc'})}">
+                        <span th:text="#{profile.phone}">Phone</span>
+                        <span th:if="${sortField == 'phone'}" th:text="${sortDir == 'asc' ? '↑' : '↓'}"></span>
+                    </a>
+                </th>
+                <th>
+                    <a th:href="@{/employees(sortField='blocked', sortDir=${sortField == 'blocked' ? reverseSortDir : 'asc'})}">
+                        <span th:text="#{admin.status}">Status</span>
+                        <span th:if="${sortField == 'blocked'}" th:text="${sortDir == 'asc' ? '↑' : '↓'}"></span>
+                    </a>
+                </th>
+                <th></th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="row : ${employees}" th:classappend="${row.blocked} ? 'row-blocked'">
+                <td th:text="${row.employee.name}">Name</td>
+                <td th:text="${row.employee.email}">email</td>
+                <td th:text="${row.employee.phone}">phone</td>
+                <td>
+                    <span class="badge badge-ok" th:unless="${row.blocked}" th:text="#{status.active}">Active</span>
+                    <span class="badge badge-blocked" th:if="${row.blocked}" th:text="#{status.blocked}">Blocked</span>
+                </td>
+                <td>
+                    <a class="btn btn-secondary btn-sm"
+                       th:href="@{/employees/edit/{email}(email=${row.employee.email})}" th:text="#{edit}">Edit</a>
+
+                    <form class="inline-form" th:unless="${row.blocked}"
+                          th:action="@{/employees/block}" method="post"
+                          th:data-confirm="#{employee.confirmBlock}">
+                        <input type="hidden" name="email" th:value="${row.employee.email}">
+                        <button type="submit" class="btn-danger" th:text="#{client.block}">Block</button>
+                    </form>
+                    <form class="inline-form" th:if="${row.blocked}"
+                          th:action="@{/employees/unblock}" method="post">
+                        <input type="hidden" name="email" th:value="${row.employee.email}">
+                        <button type="submit" class="btn-secondary" th:text="#{client.unblock}">Unblock</button>
+                    </form>
+                    <form class="inline-form"
+                          th:action="@{/employees/delete/{email}(email=${row.employee.email})}" method="post"
+                          th:data-confirm="#{employee.confirmDelete}">
+                        <button type="submit" class="btn-danger" th:text="#{delete}">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

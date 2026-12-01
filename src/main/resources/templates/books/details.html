@@ -1,31 +1,28 @@
-<!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{header/layout :: head(${book.name})}"></head>
-<body>
-<div th:replace="~{header/layout :: navbar}"></div>
-<main>
+<main class="narrow">
     <h1 th:text="${book.name}">Title</h1>
-    <dl>
+    <dl class="book-details">
         <dt th:text="#{book.author}">Author</dt>
-        <dd th:text="${book.author}"></dd>
+        <dd th:text="${book.author}">Author</dd>
         <dt th:text="#{book.genre}">Genre</dt>
-        <dd th:text="${book.genre}"></dd>
-        <dt th:text="#{book.ageGroup}">Age Group</dt>
-        <dd th:text="${book.ageGroup}"></dd>
-        <dt th:text="#{book.price}">Price</dt>
-        <dd th:text="${book.price}"></dd>
-        <dt th:text="#{book.publicationDate}">Publication Date</dt>
-        <dd th:text="${book.publicationDate}"></dd>
-        <dt th:text="#{book.pages}">Pages</dt>
-        <dd th:text="${book.pages}"></dd>
+        <dd th:text="${book.genre}">Genre</dd>
+        <dt th:text="#{book.ageGroup}">Age group</dt>
+        <dd th:text="${book.ageGroup}">Age group</dd>
         <dt th:text="#{book.language}">Language</dt>
-        <dd th:text="${book.language}"></dd>
-        <dt th:text="#{book.characteristics}">Characteristics</dt>
-        <dd th:text="${book.characteristics}"></dd>
-        <dt th:text="#{book.description}">Description</dt>
-        <dd th:text="${book.description}"></dd>
+        <dd th:text="${book.language}">Language</dd>
+        <dt th:text="#{book.publicationDate}">Publication date</dt>
+        <dd th:text="${#temporals.format(book.publicationDate, 'dd.MM.yyyy')}">01.01.2000</dd>
+        <dt th:text="#{book.pages}">Pages</dt>
+        <dd th:text="${book.pages}">0</dd>
+        <dt th:text="#{book.price}">Price</dt>
+        <dd th:text="${#numbers.formatDecimal(book.price, 1, 2)}">0.00</dd>
+        <th:block th:if="${book.characteristics}">
+            <dt th:text="#{book.characteristics}">Characteristics</dt>
+            <dd th:text="${book.characteristics}">Characteristics</dd>
+        </th:block>
+        <th:block th:if="${book.description}">
+            <dt th:text="#{book.description}">Description</dt>
+            <dd th:text="${book.description}">Description</dd>
+        </th:block>
     </dl>
-    <a th:href="@{/books/allBooks}" th:text="#{back}">Back</a>
+    <a class="btn btn-secondary" th:href="@{/books/allBooks}" th:text="#{nav.books}">Books</a>
 </main>
-</body>
-</html>

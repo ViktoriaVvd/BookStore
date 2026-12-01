@@ -1,5 +1,6 @@
 package com.epam.rd.autocode.spring.project.controller;
 
+import com.epam.rd.autocode.spring.project.exception.AlreadyExistException;
 import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.service.impl.AuthService;
 import com.epam.rd.autocode.spring.project.service.registration.NewUserRequest;
@@ -32,23 +33,27 @@ public class AuthController {
     @GetMapping("/register")
     public String registerPage(Authentication authentication, Model model) {
         if (isLoggedIn(authentication)) {
-            return "redirect:/profile";
+            return "redirect:/books/allBooks";
         }
         model.addAttribute("userRequest", new NewUserRequest(Role.CLIENT, "", "", ""));
         return "auth/register";
     }
 
     @PostMapping("/register")
-    public String register(
-            @Valid @ModelAttribute("userRequest") NewUserRequest request,
-            BindingResult bindingResult,
-            RedirectAttributes redirectAttributes) {
-        if (bindingResult.hasErrors()) {
-            return "auth/register";
+    public String register(@Valid @ModelAttribute("userRequest") NewUserRequest request,
+                           BindingResult bindingResult,
+                           RedirectAttributes ra) {
+        if (!bindingResult.hasErrors()) {
+            try {
+                NewUserRequest safe = new NewUserRequest(Role.CLIENT, request.name(), request.email(), request.password());
+                authService.register(safe);
+                ra.addFlashAttribute("successMessage", "auth.registered");
+                return "redirect:/login";
+            } catch (AlreadyExistException e) {
+                bindingResult.rejectValue("email", "error.client.alreadyExists");
+            }
         }
-        authService.register(request);
-        redirectAttributes.addFlashAttribute("successMessage", "Registration successful. Please log in.");
-        return "redirect:/login";
+        return "auth/register";
     }
 
     private boolean isLoggedIn(Authentication authentication) {

@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.spring.project.model;
 
 import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
+import com.epam.rd.autocode.spring.project.model.enums.Genre;
 import com.epam.rd.autocode.spring.project.model.enums.Language;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -32,6 +33,10 @@ public class Book {
     private String name;
 
     private String genre;
+
+    public Genre genreEnum() {
+        return genre == null ? null : Genre.valueOf(genre);
+    }
 
     @Enumerated(EnumType.STRING)
     @Column(name = "age_group")

@@ -12,17 +12,14 @@ import java.math.BigDecimal;
 @Table(name = "CLIENTS")
 @Data
 @EqualsAndHashCode(callSuper = true)
-public class Client extends User {
+public class Client extends BlockableUser  {
 
-    @Column(nullable = false)
+    @Column(name = "balance")
     private BigDecimal balance;
 
+    public Client() {}
     public Client(Long id, String email, String password, String name, BigDecimal balance) {
         super(id, email, password, name);
         this.balance = balance;
-    }
-
-    public Client() {
-
     }
 }

@@ -1,8 +1,10 @@
 package com.epam.rd.autocode.spring.project.model;
 
+import com.epam.rd.autocode.spring.project.model.enums.OrderStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
@@ -13,9 +15,9 @@ import java.util.List;
 @Entity
 @Table(name = "orders")
 @Data
-@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 @NoArgsConstructor
-public class Order {
+public class Order extends OrderBase{
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -36,4 +38,10 @@ public class Order {
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<BookItem> bookItems = new ArrayList<>();
+
+    public Order(Long id, Client client, Employee employee, LocalDateTime orderDate,
+                 BigDecimal price, List<BookItem> bookItems) {
+        this.id = id; this.client = client; this.employee = employee;
+        this.orderDate = orderDate; this.price = price; this.bookItems = bookItems;
+    }
 }

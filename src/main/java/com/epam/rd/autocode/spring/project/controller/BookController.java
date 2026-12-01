@@ -1,6 +1,9 @@
 package com.epam.rd.autocode.spring.project.controller;
 
 import com.epam.rd.autocode.spring.project.dto.BookDTO;
+import com.epam.rd.autocode.spring.project.model.enums.AgeGroup;
+import com.epam.rd.autocode.spring.project.model.enums.Genre;
+import com.epam.rd.autocode.spring.project.model.enums.Language;
 import com.epam.rd.autocode.spring.project.service.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -29,8 +32,18 @@ import java.util.Locale;
 @RequiredArgsConstructor
 public class BookController {
 
+
     private final BookService bookService;
     private static final Logger log = LoggerFactory.getLogger(BookController.class);
+
+    @ModelAttribute("ageGroups")
+    public AgeGroup[] ageGroups() { return AgeGroup.values(); }
+
+    @ModelAttribute("languages")
+    public Language[] languages() { return Language.values(); }
+
+    @ModelAttribute("genres")
+    public Genre[] genres() { return Genre.values(); }
 
     @GetMapping("/allBooks")
     public String allBooks(@RequestParam(required = false) String keyword,
@@ -40,7 +53,7 @@ public class BookController {
         Page<BookDTO> booksPage = bookService.getBooks(keyword, pageable);
         model.addAttribute("booksPage", booksPage);
         model.addAttribute("keyword", keyword);
-        return "books/list"; // ваша назва шаблону
+        return "books/list";
     }
 
     @GetMapping("/details/{name}")
@@ -69,7 +82,7 @@ public class BookController {
             return "books/form";
         }
         bookService.addBook(bookDTO);
-        redirectAttributes.addFlashAttribute("successMessage", "Book added successfully");
+        redirectAttributes.addFlashAttribute("successMessage", "book.added.success");
         return "redirect:/books/allBooks";
     }
 
@@ -97,7 +110,7 @@ public class BookController {
             return "books/form";
         }
         bookService.updateBookByName(name, bookDTO);
-        redirectAttributes.addFlashAttribute("successMessage", "Book updated successfully");
+        redirectAttributes.addFlashAttribute("successMessage", "book.updated.success");
         return "redirect:/books/allBooks";
     }
 
@@ -107,7 +120,7 @@ public class BookController {
             @PathVariable String name,
             RedirectAttributes redirectAttributes) {
         bookService.deleteBookByName(name);
-        redirectAttributes.addFlashAttribute("successMessage", "Book deleted successfully");
+        redirectAttributes.addFlashAttribute("successMessage", "book.deleted.success");
         return "redirect:/books/allBooks";
     }
 }

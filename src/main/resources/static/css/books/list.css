@@ -1,0 +1,146 @@
+.search-form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    max-width: 660px;
+    margin: 0 auto 14px;
+}
+.search-form input[type="text"],
+.search-form input[type="search"] {
+    flex: 1;
+    width: auto;
+    background: var(--bg-surface, #FFFFFF);
+}
+.search-form button {
+    padding: 10px 22px;
+    background: var(--color-secondary, #4A1823);
+    border-color: var(--color-secondary, #4A1823);
+    color: var(--text-on-accent, #F6EFE5);
+}
+.search-form button:hover {
+    background: var(--color-secondary-hover, #361018);
+    border-color: var(--color-secondary-hover, #361018);
+}
+
+.toolbar {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.toolbar .btn,
+.toolbar button {
+    background: var(--color-primary, #3E5648);
+    border-color: var(--color-primary, #3E5648);
+    color: var(--text-on-accent, #F6EFE5);
+}
+.toolbar .btn:hover,
+.toolbar button:hover {
+    background: var(--color-primary-hover, #2F4337);
+    border-color: var(--color-primary-hover, #2F4337);
+}
+
+.books-row {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 16px;
+    padding: 14px 0 22px;
+}
+.book-card {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 20px 22px;
+    background: var(--bg-card, #FAF6F0);
+    border: 1px solid var(--border-color, #DFD3C3);
+    border-left: 4px solid var(--color-secondary, #4A1823);
+    border-radius: 10px;
+    box-shadow: var(--shadow-card, 0 6px 16px rgba(55, 68, 59, 0.08));
+}
+.book-card p {
+    margin: 4px 0;
+    font-size: .925rem;
+    color: var(--text-secondary, #5A665E);
+}
+.book-title {
+    margin: 0 0 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-align: left;
+}
+.book-title a {
+    color: var(--text-primary, #3D1720);
+    text-decoration: none;
+}
+.book-title a:hover {
+    color: var(--color-secondary, #4A1823);
+}
+.book-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+    margin-top: 16px;
+}
+.book-actions a,
+.book-actions .btn-edit {
+    color: var(--color-primary, #3E5648);
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+.book-actions a:hover,
+.book-actions .btn-edit:hover {
+    color: var(--color-primary-hover, #2F4337);
+    text-decoration: underline;
+}
+
+.btn-link {
+    padding: 0;
+    color: var(--color-secondary, #4A1823);
+    background: none;
+    border: none;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.btn-link:hover {
+    color: var(--color-secondary-hover, #361018);
+    background: none;
+    text-decoration: underline;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 0;
+}
+.pagination .btn {
+    min-width: 110px;
+    text-align: center;
+    background: var(--bg-surface, #FFFFFF);
+    color: var(--text-primary, #3D1720);
+    border: 1px solid var(--border-color, #DFD3C3);
+}
+.pagination .btn:hover {
+    background: var(--bg-accent-soft, #E7C7B2);
+}
+.pagination .btn.active,
+.pagination .btn:last-child {
+    background: var(--color-secondary, #4A1823);
+    color: var(--text-on-accent, #F6EFE5);
+    border-color: var(--color-secondary, #4A1823);
+}
+.pagination .btn.active:hover,
+.pagination .btn:last-child:hover {
+    background: var(--color-secondary-hover, #361018);
+    border-color: var(--color-secondary-hover, #361018);
+}
+
+.cart-form {
+    display: flex; gap: 8px; align-items: center; margin-top: 12px;
+    padding: 0; border: none; box-shadow: none; background: none;
+}
+.cart-form input[type="number"] { width: 70px; flex: none; }
+.cart-form button { flex: 1; padding: 8px 14px; }

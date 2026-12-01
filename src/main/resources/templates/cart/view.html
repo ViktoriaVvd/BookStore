@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layouts/main_layout :: layout(~{::title}, ~{::main}, ~{::link})}">
+<head>
+    <title th:text="#{cart.title}">Cart</title>
+    <link rel="stylesheet" th:href="@{/css/cart/cart.css}">
+</head>
+<body>
+<main>
+    <h1 th:text="#{cart.title}">Cart</h1>
+
+    <div class="error" th:if="${cartError}" th:text="#{${cartError}}">Error</div>
+
+    <div class="empty" th:if="${#lists.isEmpty(lines)}">
+        <p th:text="#{cart.empty}">Your cart is empty</p>
+        <a class="btn" th:href="@{/books/allBooks}" th:text="#{cart.continue}">Browse books</a>
+    </div>
+
+    <th:block th:unless="${#lists.isEmpty(lines)}">
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th th:text="#{book.name}">Book</th>
+                    <th class="num" th:text="#{book.price}">Price</th>
+                    <th th:text="#{cart.quantity}">Qty</th>
+                    <th class="num" th:text="#{cart.subtotal}">Subtotal</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="line : ${lines}">
+                    <td th:text="${line.bookName}">Book</td>
+                    <td class="num" th:text="${#numbers.formatDecimal(line.price, 1, 2)}">0.00</td>
+                    <td>
+                        <form class="qty-form" th:action="@{/cart/update}" method="post">
+                            <input type="hidden" name="bookName" th:value="${line.bookName}">
+                            <input type="number" name="quantity" th:value="${line.quantity}" min="1" max="99">
+                            <button type="submit" class="btn-secondary" th:text="#{cart.update}">Update</button>
+                        </form>
+                    </td>
+                    <td class="num" th:text="${#numbers.formatDecimal(line.subtotal, 1, 2)}">0.00</td>
+                    <td>
+                        <form class="inline-form" th:action="@{/cart/remove}" method="post">
+                            <input type="hidden" name="bookName" th:value="${line.bookName}">
+                            <button type="submit" class="btn-link" th:text="#{cart.remove}">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <form class="checkout" th:action="@{/cart/checkout}" method="post"
+              th:with="insufficient=${clientBalance != null and total != null and total.compareTo(clientBalance) > 0}">
+            <p class="hint" th:text="#{cart.pendingHint}">The order will be sent to staff for confirmation.</p>
+            <div class="total">
+                <span th:text="#{orders.total}">Total:</span>
+                <strong th:text="${#numbers.formatDecimal(total, 1, 2)}">0.00</strong>
+            </div>
+            <p class="error" th:if="${insufficient}">
+                <span th:text="#{error.order.insufficientFunds}">Insufficient funds</span>
+            </p>
+            <div class="actions">
+                <a class="btn btn-secondary" th:href="@{/books/allBooks}" th:text="#{cart.continue}">Continue</a>
+                <button type="submit" th:disabled="${insufficient}" th:text="#{orders.submit}">Place order</button>
+            </div>
+        </form>
+    </th:block>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+.book-dialog {
+    width: min(520px, 92vw);
+    padding: 1.5rem 2rem;
+    border: 1px solid var(--border-color, #DFD3C3);
+    border-radius: 12px;
+    background: var(--bg-surface, #FFFFFF);
+    color: var(--text-primary, #3D1720);
+    box-shadow: var(--shadow-card, 0 6px 16px rgba(55, 68, 59, 0.08));
+}
+.book-dialog::backdrop { background: rgba(42, 14, 20, .45); }
+.book-info { display: grid; gap: .6rem; }
+.book-info > div {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 1rem;
+    align-items: baseline;
+}
+.book-info .label {
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-secondary, #5A665E);
+}
+.book-info [data-field] { overflow-wrap: anywhere; }
+.book-info .wide { grid-template-columns: 1fr; gap: .2rem; }
+.book-dialog .actions { margin-top: 1.25rem; }

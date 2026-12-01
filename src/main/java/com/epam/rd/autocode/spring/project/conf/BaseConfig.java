@@ -1,8 +1,6 @@
 package com.epam.rd.autocode.spring.project.conf;
 
-import com.epam.rd.autocode.spring.project.model.Client;
-import com.epam.rd.autocode.spring.project.model.Employee;
-import com.epam.rd.autocode.spring.project.model.User;
+import com.epam.rd.autocode.spring.project.model.*;
 import com.epam.rd.autocode.spring.project.model.enums.Role;
 import com.epam.rd.autocode.spring.project.repo.ClientRepository;
 import com.epam.rd.autocode.spring.project.repo.EmployeeRepository;
@@ -25,6 +23,7 @@ public class BaseConfig {
                 .setFieldMatchingEnabled(true)
                 .setSkipNullEnabled(true)
                 .setFieldAccessLevel(org.modelmapper.config.Configuration.AccessLevel.PRIVATE);
+
         return modelMapper;
     }
 
@@ -46,7 +45,6 @@ public class BaseConfig {
                         client.getPassword(),
                         Role.CLIENT);
             }
-
             for (Employee employee : employeeRepository.findAll()) {
                 syncUser(
                         userRepository,
@@ -57,7 +55,6 @@ public class BaseConfig {
                         employee.getPassword(),
                         Role.EMPLOYEE);
             }
-
             for (User user : userRepository.findAll()) {
                 String currentHash = user.getPassword();
                 if (currentHash != null && !isBCryptHash(currentHash)) {

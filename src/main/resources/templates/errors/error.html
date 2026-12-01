@@ -1,15 +1,19 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:lang="${#locale.language}">
-<head th:replace="~{header/layout :: head(#{error.title})}"></head>
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layouts/main_layout :: layout(~{::title}, ~{::main}, ~{::link})}">
+<head>
+    <title th:text="#{error.title}">Error</title>
+    <link rel="stylesheet" th:href="@{/css/errors/error.css}">
+</head>
 <body>
-<main>
-    <h1 th:text="${status} ?: 'Error'">500</h1>
-    <h2 th:if="${errorPhrase}" th:text="${errorPhrase}">Internal Server Error</h2>
-    <p th:text="${message} ?: #{error.unexpected}">Something went wrong</p>
-    <p th:if="${path}" th:text="${path}"></p>
+<main class="narrow error-page">
+    <p class="code" th:text="${status}">500</p>
+    <h1 th:text="#{error.title}">Error</h1>
+    <p th:text="${message}">Something went wrong</p>
 
-    <a th:href="@{/books/allBooks}" th:text="#{error.backHome}">Back to home</a>
+    <a class="btn" sec:authorize="!hasRole('ADMIN')" th:href="@{/books/allBooks}" th:text="#{nav.books}">Books</a>
+    <a class="btn" sec:authorize="hasRole('ADMIN')" th:href="@{/employees}" th:text="#{nav.employees}">Employees</a>
 </main>
 </body>
 </html>

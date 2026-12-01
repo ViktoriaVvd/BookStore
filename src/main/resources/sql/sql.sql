@@ -8,6 +8,7 @@ VALUES ('Employee', 0, '1990-05-15', 'john.doe@email.com', 'John Doe', 'pass123'
        ('Employee', 0, '1975-06-18', 'tom.jenkins@email.com', 'Tom Jenkins', 'pass4321', '555-345-6789'),
        ('Employee', 0, '1987-12-04', 'lisa.taylor@email.com', 'Lisa Taylor', 'securepwd', '555-789-0123'),
        ('Employee', 0, '1992-08-22', 'david.wright@email.com', 'David Wright', 'access123', '555-456-7890'),
+       ('Admin', 0, '1980-04-10', 'admins@email.com', 'Emily Harris', 'pass123', '555-098-7654'),
        ('Employee', 0, '1980-04-10', 'emily.harris@email.com', 'Emily Harris', '1234abcd', '555-098-7654');
 
 INSERT INTO users (dtype, balance, email, name, password)
@@ -22,7 +23,6 @@ VALUES ('Client', 1000.00, 'client1@example.com', 'Medelyn Wright', 'password123
        ('Client', 1050.90, 'client9@example.com', 'Amina Clarke', 'qwerty123'),
        ('Client', 880.20, 'client10@example.com', 'Bryson Chavez', 'pass789');
 
--- INSERT INTO BOOKS ... залишається без змін
 
 INSERT INTO BOOKS (name, genre, age_group, price, publication_year, author, number_of_pages, characteristics,description, language)
 VALUES ('The Hidden Treasure', 'Adventure', 'ADULT', 24.99, '2018-05-15', 'Emily White', 400, 'Mysterious journey','An enthralling adventure of discovery', 'ENGLISH'),

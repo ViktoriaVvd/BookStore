@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<th:block th:fragment="links" sec:authorize="hasRole('CLIENT')">
+    <a th:href="@{/orders/client}" th:text="#{nav.myOrders}">My Orders</a>
+</th:block>
+</body>
+</html>
