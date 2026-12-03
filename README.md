@@ -1,157 +1,90 @@
-# Book Store. Spring Project
+# 📚 Book Store
 
-The purpose of this task is to check your knowledge and understanding in Java and Spring.
+**Book Store** — вебзастосунок магазину книг, який забезпечує зручну взаємодію покупців із працівниками книгарні. Інтерфейс працює двома мовами (**українською** та **англійською**), а кожен користувач бачить лише ті розділи й дії, які відповідають його ролі.
 
-Estimated workload of this exercise is **15 hrs**.
+## Зміст
 
-## Description
+- [Як влаштований застосунок](#як-влаштований-застосунок)
+- [Технології](#технології)
+- [Структура проєкту](#структура-проєкту)
+- [Запуск проєкту](#запуск-проєкту)
 
-Your objective is to develop a "Book Store Service" following the MVC pattern.
+---
 
-> Project may have two main roles of authority: customer and employee.
+## Як влаштований застосунок
 
-The project structure is already set up, with essential classes waiting for implementation in their respective folders.
-Your project is organized into several packages. Here's a brief overview of each:
+Проєкт побудований як класичний вебсервіс на **Spring Boot** із серверним рендерингом сторінок. Усі дані зберігаються в базі даних (для швидкого запуску використовується вбудована H2), а доступ до сторінок і дій захищений через Spring Security.
 
-### Packages Overview
+У системі передбачено чотири сценарії користування:
 
-#### `conf`
+- **Гість** може вільно гортати каталог книг, шукати потрібні видання за назвою, перемикати мову сайту та створити власний акаунт покупця.
+- **Клієнт** отримує доступ до кошика та особистого балансу. Він може додавати книги, змінювати їхню кількість і оформлювати замовлення: система автоматично перевірить, чи вистачає коштів на рахунку, та спише потрібну суму. Також клієнт може переглядати історію своїх замовлень і змінювати ім'я в профілі.
+- **Працівник** відповідає за асортимент і роботу з покупцями: додає нові книги, оновлює описи й ціни, підтверджує або відхиляє замовлення клієнтів, поповнює їхні баланси та за потреби блокує облікові записи.
+- **Адміністратор** керує командою працівників: створює нові облікові записи персоналу, редагує їхні дані та контролює доступ до системи.
 
-- Houses all configuration classes.
+---
 
-#### `controller`
+## Технології
 
-- Contains controller files.
+| Шар | Технології | Використання |
+|-----|-----------|-------------------------|
+| **Платформа** | Java 17+, Maven | Мова програмування та збірка проєкту |
+| **Фреймворк** | Spring Boot 3.2, Spring MVC | Основа застосунку, обробка запитів, шарова архітектура контролер → сервіс → репозиторій |
+| **Дані** | Spring Data JPA, Hibernate 6 | Робота з БД через репозиторії й сутності без ручного SQL |
+| **База даних** | H2 | Вбудована БД для швидкого запуску, початкові дані з SQL-скрипта |
+| **Безпека** | Spring Security 6 | Автентифікація, ролі (клієнт, працівник, адміністратор), CSRF-захист, хешування паролів, блокування акаунтів |
+| **Шаблони** | Thymeleaf, `thymeleaf-extras-springsecurity` | Серверний рендеринг сторінок, фрагменти (layout, header), показ елементів залежно від ролі |
+| **Валідація** | Jakarta Validation | Перевірка даних форм із локалізованими повідомленнями |
+| **Мапінг** | ModelMapper | Перетворення сутностей у DTO й навпаки |
+| **Локалізація** | `messages*.properties` | Інтерфейс українською та англійською |
+| **Логування** | SLF4J, Logback | Журнал подій і помилок |
+| **Frontend** | HTML5, CSS3, JavaScript (ES-модулі) | Адаптивна верстка на CSS-змінних, нативні `<dialog>`-вікна, підтвердження небезпечних дій |
+| **Допоміжне** | Lombok | Скорочення шаблонного коду (геттери, конструктори, логери) |
 
-#### `dto`
+### База даних і її налаштування
 
-- Contains DTO files.
+- **Режим за замовчуванням.** H2 працює в пам'яті, тому при кожному перезапуску дані скидаються й завантажуються заново зі скрипта `src/main/resources/sql/sql.sql`. Це зроблено в межах навчального проєкту.
+- **Де змінити.** Параметри підключення лежать у `src/main/resources/application.properties`.
+- **Файлове сховище.** Щоб дані зберігалися між запусками, використайте `jdbc:h2:file:./data/bookstore`.
+- **Зовнішня СУБД.** Можна підключити, наприклад, PostgreSQL або MySQL, замінивши драйвер і параметри підключення.
+- **Поведінка схеми.** Керується властивістю `spring.jpa.hibernate.ddl-auto`.
 
-#### `model`
+---
 
-- Contains all model classes.
+## Структура проєкту
 
-#### `exception`
+```
+src/main
+├── java/com/epam/rd/autocode/spring/project
+│   ├── conf          # безпека, біни, ControllerAdvice
+│   ├── controller    # MVC-контролери
+│   ├── dto           # DTO та групи валідації
+│   ├── exception     # власні винятки
+│   ├── model         # JPA-сутності, enum-и
+│   ├── repo          # репозиторії
+│   └── service       # інтерфейси та impl
+└── resources
+    ├── sql           # скрипти початкових даних
+    ├── static
+    │   ├── css       # стилі (layouts, forms, cart, ...)
+    │   └── js        # app.js (діалоги, підтвердження дій)
+    ├── templates     # Thymeleaf-шаблони
+    │   ├── layouts   # main_layout, header, меню за ролями
+    │   └── books, cart, orders, clients, employees, auth
+    ├── messages.properties
+    └── messages_uk.properties
+```
 
-- Contains custom user exception files.
+---
 
-#### `repo`
+## Запуск проєкту
 
-- Contains repository files.
+Для запуску потрібні **JDK 17+** та **Maven** (або вбудований `./mvnw`).
 
-#### `service`
+```bash
+git clone https://github.com/<your-username>/<repo-name>.git
+cd <repo-name>
+./mvnw spring-boot:run
+```
 
-- Includes interfaces with declared methods for all services.
-
-- `impl`: Encompasses implementations of declared services.
-
-The class diagram of the Domain model is shown in the figure below:
-
-<img src="img/Diagram.png" alt="DTO" width="1000"/>
-
-### Permissions
-
-> For Any Registered Users
-
-- Access a list of available books.
-- View detailed information about any book.
-- Edit personal information and view user profile.
-
-> For Employees
-
-- Add, edit, or delete books from the list.
-- Confirm orders placed by customers.
-- Block or unblock customer accounts.
-- Access a list of registered customers.
-
-> For Customers
-
-- Add books to the basket for purchase.
-- Delete their account.
-- Submit orders for purchase.
-
-### Services
-
-Below is a list of available services with corresponding methods for implementation.
-
-> Note: You can add your own methods to existing services, as well as create additional services.
-
-#### OrderService
-
-* `getAllOrdersByClient(email: String)`
-  Retrieves a list of all orders by client's email placed in the system.
-* `getAllOrdersByEmployee(email: String)`
-  Retrieves a list of all orders by employee's email placed in the system.
-* `addOrder(order: OrderDTO)`
-  Adds a new order to the system, incorporating the provided order details.
-
-#### EmployeeService
-
-* `getAllEmployees()`
-  Retrieves a list of all employees registered in the system.
-* `getEmployeeByEmail(email: String)`
-  Fetches details of a specific employee based on their email.
-* `updateEmployeeByEmail(email: String, employee: EmployeeDTO)`
-  Updates the information of an existing employee identified by their email with the provided details.
-* `deleteEmployeeByEmail(email: String)`
-  Removes an employee from the system based on their email.
-* `addEmployee(employee: EmployeeDTO)`
-  Registers a new employee in the system with the provided details.
-
-#### ClientService
-
-* `getAllClients()`
-  Retrieves a list of all clients (customers) registered in the system.
-* `getClientByEmail(email: String)`
-  Fetches details of a specific client based on their email.
-* `updateClientByEmail(email: String, client: ClientDTO)`
-  Updates the information of an existing client identified by their email with the provided details.
-* `deleteClientByEmail(email: String)`
-  Removes a client from the system based on their email.
-* `addClient(client: ClientDTO)`
-  Registers a new client in the system with the provided details.
-
-#### BookService
-
-* `getAllBooks()`
-  Retrieves a list of all books available in the store.
-* `getBookByName(name: String)`
-  Fetches details of a specific book based on its name.
-* `updateBookByName(name: String, book: BookDTO)`
-  Updates the information of an existing book identified by its name with the provided details.
-* `deleteBookByName(name: String)`
-  Removes a book from the system based on its name.
-* `addBook(book: BookDTO)`
-  Adds a new book to the system with the provided details.
-
-## Requirements
-
-Ensure implementation of the following:
-
-- `Spring Data JPA` for efficient data management.
--  Incorporate `Spring Security` for robust authentication and authorization.
--  Enable `Internationalization and Localization` to support English and any language you choose.
--  Implement `Validation` for data integrity.
--  Establish `Error handling` for graceful error management.
--  Utilize `DTOs` - data transfer objects structured as illustrated below:
-
-<img src="img/DTO.png" alt="DTO" width="600"/>
-
-## Would be nice
-
-Consider the following additional features:
-
-- Incorporate `Logging` for comprehensive system monitoring.
-- Implement `Pagination and Sorting` for enhanced data presentation.
-
-## Recommendations
-
-> Use wrapper classes (like Long, Integer, etc.) instead of primitive types whenever possible.
-
-- Utilize `Lombok` for streamlined Java code.
-- Use `ModelMapper` for easy mapping between objects.
-- Utilize `Thymeleaf` for HTML templating.
-- Explore the `test` folder to execute provided test cases for your solution.
-- Refer to the `main\resources\sql` folder for SQL scripts to initialize data.
-
-**Good luck!**
+Після запуску застосунок доступний за адресою <http://localhost:8084> (порт задається параметром `server.port` в `application.properties`).
